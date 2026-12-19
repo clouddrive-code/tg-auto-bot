@@ -13,7 +13,8 @@
     "deploy": "wrangler deploy",
     "deploy:dry-run": "wrangler deploy --dry-run",
     "validate:config": "node scripts/validate-config.js",
-    "predeploy": "npm run validate:config"
+    "predeploy": "npm run validate:config",
+    "package:release": "node tools/package-release.mjs"
   },
   "devDependencies": {
     "wrangler": "4.50.0"
