@@ -1,0 +1,15 @@
+{
+  // Set the name to your existing Worker when upgrading.
+  "name": "tg-auto-bot",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  // Replace these with the name and ID of your existing or new D1 database.
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "tg-bot-db",
+    "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+  }],
+  "triggers": {"crons": ["* * * * *"]}
+}

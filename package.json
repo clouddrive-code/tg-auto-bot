@@ -1,0 +1,37 @@
+{
+  "name": "tg-auto-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Telegram customer-service and guest bot on Cloudflare Workers and D1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "check": "node --check worker.js && node --test tests/*.test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "validate:config": "node scripts/validate-config.js",
+    "predeploy": "npm run validate:config"
+  },
+  "devDependencies": {
+    "wrangler": "4.50.0"
+  },
+  "keywords": [
+    "telegram",
+    "telegram-bot",
+    "cloudflare-workers",
+    "cloudflare-d1",
+    "customer-service"
+  ],
+  "homepage": "https://github.com/clouddrive-code/tg-auto-bot#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clouddrive-code/tg-auto-bot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/clouddrive-code/tg-auto-bot/issues"
+  },
+  "license": "MIT"
+}

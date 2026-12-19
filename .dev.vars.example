@@ -1,0 +1,6 @@
+# Local development only. Copy to .dev.vars and fill in your own values.
+# Never commit real secrets.
+BOT_TOKEN=
+ALLOWED_USER_IDS=
+ADMIN_IDS=
+SECRET_KEY=
