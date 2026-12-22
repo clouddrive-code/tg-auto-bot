@@ -1,38 +1,26 @@
-# Telegram 客服机器人 · Cloudflare Workers
+# Telegram Customer Service Bot · Cloudflare Workers
+
+[简体中文](README.zh-CN.md)
 
 [![CI](https://github.com/clouddrive-code/tg-auto-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/clouddrive-code/tg-auto-bot/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[English](README.en.md) · [中文手动部署与使用教程](部署教程.md) · [其他部署方式](docs/部署方式.md) · [English guide](docs/guide.en.md)
+[中文](README.zh-CN.md) · [English deployment and usage guide](docs/guide.en.md) · [中文教程](部署教程.md)
 
-一个以 Cloudflare Worker 和 D1 运行的 Telegram 客服与消息发送项目。代码核心仍是单文件 `worker.js`，可直接粘贴到 Cloudflare 控制台；仓库额外提供 Wrangler 配置、GitHub Actions 和测试，用于标准工程化部署。
+A Telegram customer-service and messaging bot built for Cloudflare Workers and D1. The application remains a single `worker.js`, so it can be pasted into the Cloudflare dashboard. The repository also includes Wrangler configuration, a GitHub Actions workflow and local tests.
 
-## 功能
+## Features
 
-- 主控制机器人配置话术及子机器人；子机器人支持关键词客服、私聊、已加入的群和 Telegram Guest Mode。
-- 可配置触发词、匹配方式、优先级、图片与链接按钮；支持定时发送和有限批量立即发送。
-- D1 自动建表；对部分失败进行退避及记录；支持文字规则导入/导出。
-- Cloudflare 控制台手动部署、Wrangler 本地部署、GitHub Actions 或 Cloudflare Workers Builds 连接 Git 仓库。
+- A main management bot and independently created child bots for private chats, member groups and Telegram Guest Mode.
+- Keyword rules, fallback replies, configurable matching and priorities, media and link buttons.
+- Scheduled sending and limited immediate broadcasts; automatic D1 schema setup and basic retry/diagnostic mechanisms.
+- Manual Cloudflare dashboard deployment, Wrangler CLI, GitHub Actions or Cloudflare Workers Builds connected to GitHub.
 
-**语言状态：**初始化网页支持中文和英文；Telegram 中提供中英文分主题使用教程（英文教程可在「使用教程」中点击 English guide，或发送 `/help_en`）；项目文档提供中英文。**Telegram 操作面板和部分错误消息目前仍为中文，尚未实现完整中英文界面切换。**
+## Language availability
 
-## 快速开始
+The initialization webpage is available in Chinese and English (`?lang=en`); the Telegram bot includes Chinese and English help pages (send `/help_en` or select **English guide** under the help menu). Documentation is available in both languages. **The Telegram management interface and some operational messages are still Chinese; a complete English UI language switch is not implemented yet.** The English guide explains the Chinese button labels.
 
-- 不使用命令行：[中文手动部署与使用教程](部署教程.md)。
-- 使用 Wrangler、GitHub Actions 或 Cloudflare Git 连接：[部署方式说明](docs/部署方式.md)。
-- English: [README](README.en.md) and [deployment and usage guide](docs/guide.en.md).
+## Get started
 
-## 运行与约束
-
-- 每次生产部署前，在 `wrangler.jsonc` 配置真实 Worker 名称、D1 数据库名称及 ID；保留 `DB` 绑定名和已有生产 D1。示例 ID 只是占位值。
-- `BOT_TOKEN` 必须通过 Cloudflare Secret 配置，**不得提交到仓库或写入配置文件**。部署后访问公开 Worker 网址，输入主 Token 初始化并同步子机器人 Webhook。
-- 部署文件中的 Cron 默认每分钟检查。定时发送每次最多处理 10 个到期目标；立即群发每次最多选取 40 个活跃目标。
-- Guest Mode 需在 BotFather 和子机器人面板分别开启；不加入的群不会被自动收录为群发目标。访客媒体需要先通过子机器人普通会话缓存，不支持的格式可能失败或退回文字。
-- 主机器人只负责控制，不为普通访客触发客服规则。访客回复是关键词匹配，不是 AI。
-- 文字规则备份不含媒体、格式、按钮、Token 或绑定。主 `BOT_TOKEN` 和 `SECRET_KEY` 暂无自动迁移；更换或重置前应充分评估数据恢复风险。
-- 并发、网络故障和 Telegram 限流仍可能导致延迟、重复或失败；不保证消息恰好一次送达。真实部署及 Guest Mode 能力需在你的账号和目标群实际验证。
-
-## 验证
-
-安装 Node.js 20.19 或更高版本后：
+Follow the [English deployment and usage guide](docs/guide.en.md), or use the [Chinese beginner guide](部署教程.md). Before deploying through Wrangler or CI, replace the Worker name, D1 database name and placeholder database ID in `wrangler.jsonc`. Set `BOT_TOKEN` as a Cloudflare runtime secret, never in Git. Open the public Worker URL after deployment and initialize the bot.
 
 ```sh
 npm ci
@@ -40,26 +28,21 @@ npm run check
 npm run deploy:dry-run
 ```
 
-`check` 包含语法和本地模拟测试；dry-run 不会执行真实部署。它们不能替代真实 Telegram、Cloudflare 和 GitHub 端到端测试。
+Node.js 20.19 or later is required for the development tools. A dry run does not deploy the Worker. Local tests do not prove that Telegram, Cloudflare, Guest Mode or GitHub deployment works in your account.
 
-## 项目结构
+## Important limitations
 
-```text
-worker.js                  Cloudflare Worker 单文件核心
-wrangler.jsonc             Wrangler / Workers Builds 配置（需填写 D1）
-.github/workflows/deploy.yml GitHub Actions 部署工作流
-package.json / package-lock.json  开发依赖和锁文件
-tests/                     本地测试
-部署教程.md                中文控制台手动部署和使用
-README.en.md, docs/        中英文部署说明
-```
+- The main bot is the management panel, not a customer-facing responder. The child bot must be created separately in BotFather.
+- Guest Mode needs to be enabled in BotFather and the child-bot panel. A guest-only group is not automatically a broadcast target. Guest media requires a child-bot cache and depends on Telegram format support.
+- Text-rule exports do not include media, formatting, buttons, tokens or bot bindings. There is no automatic migration when changing the main `BOT_TOKEN` or `SECRET_KEY`.
+- Delivery can be delayed, duplicated or fail under network/platform failures. Do not treat the system as exactly-once delivery.
 
-## 联系与赞助
+## Contact & Support
 
-- **联系开发者**：[alexkunde2001@outlook.com](mailto:alexkunde2001@outlook.com)
-- 如果这个项目对你有帮助，欢迎赞助开发者，支持持续维护与更新：
+- **Contact the developer**: [alexkunde2001@outlook.com](mailto:alexkunde2001@outlook.com)
+- If this project helps you, consider sponsoring the developer to support ongoing maintenance:
 
-| 网络 | 收款地址 |
+| Network | Address |
 | --- | --- |
 | Ethereum | `0xab6a74B217D0F1A35c46dcfa5298cE0edB8676dD` |
 | Polygon | `0xab6a74B217D0F1A35c46dcfa5298cE0edB8676dD` |
@@ -67,4 +50,4 @@ README.en.md, docs/        中英文部署说明
 | Solana | `37zrfoYkB6RLjmKHdvgHhZmRQs62NCiTq6gnHdPhCGy6` |
 | Tron | `TUgimJHWz7bpVF9J8wha7n6QtQD3TsioY1` |
 
-> 转账前请务必核对网络与地址；不同网络的资产不可互转，误转无法找回。
+> Always double-check the network and address before sending; assets sent on the wrong network cannot be recovered.
